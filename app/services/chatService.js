@@ -541,13 +541,24 @@ function createChatHandlers({ loadConfig, localApiToken }) {
         let data = null;
         try { data = JSON.parse(text); } catch {}
         const rawMessage = data?.error?.message || data?.message || (upstream.ok ? 'Upstream tidak mengirim stream SSE.' : 'Permintaan ke model API gagal.');
+        const errCode = String((data && data.error && (data.error.code || data.error.type)) || data?.code || data?.type || '').trim();
+        const errCodeLabel = errCode ? ` [${errCode}]` : '';
         let message = rawMessage;
         if (upstream.status === 402) {
-          message = `Payment required / quota billing habis (402). ${rawMessage} Cek saldo/quota API key provider atau ganti model.`;
+          message = `Payment required / quota billing habis (402)${errCodeLabel}. ${rawMessage} Cek saldo/quota API key provider atau ganti model.`;
         } else if (upstream.status === 401) {
-          message = `Akses API ditolak (401). ${rawMessage} Cek API key.`;
+          message = `Akses API ditolak (401)${errCodeLabel}. ${rawMessage} Cek API key.`;
+        } else if (upstream.status === 403) {
+          const hint = /ip_blocked|access_denied|forbidden/i.test(errCode + ' ' + rawMessage)
+            ? 'Kemungkinan IP/lokasi diblokir provider, key tidak diizinkan untuk endpoint ini, atau akses model dibatasi.'
+            : 'Cek izin API key/model/endpoint.';
+          message = `Akses ditolak provider (403)${errCodeLabel}. ${rawMessage} ${hint}`;
         } else if (upstream.status === 429) {
-          message = `Rate limit / quota sementara (429). ${rawMessage} Coba lagi atau ganti model.`;
+          message = `Rate limit / quota sementara (429)${errCodeLabel}. ${rawMessage} Coba lagi atau ganti model.`;
+        } else if (upstream.status >= 500) {
+          message = `Error provider (${upstream.status})${errCodeLabel}. ${rawMessage} Coba lagi atau ganti model.`;
+        } else if (!upstream.ok) {
+          message = `Permintaan ke model API gagal (${upstream.status})${errCodeLabel}. ${rawMessage}`;
         }
         try { log.warn('chat.stream_upstream_error', { model, status: upstream.status, ct, message: String(message||'').slice(0,500) }); } catch {}
             sse('error', { error: message, detail: data?.error || data || text.slice(0, 500), status: upstream.status, model: data?.model || model });
