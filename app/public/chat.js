@@ -1040,6 +1040,81 @@
       let forcePlanMode = localStorage.getItem('ria_ai_force_plan') === '1';
       let agentStop = false;
 
+      // ---- Persist UI settings to server so they survive restart/port changes ----
+      const UI_PREF_KEYS = [
+        'ria_ai_model','ria_ai_image_default','ria_token_mode','ria_ai_force_plan','ria_theme','ria_ai_lang',
+        'ria_sidebar_collapsed','ria_left_panel_width','ria_right_panel_width','ria_last_chat_id','ria_last_browser_url',
+        'ria_agent_unlimited','ria_agent_max_steps','ria_agent_max_tools','ria_ai_logged_in','ria_ai_username','ria_ai_token'
+      ];
+      let _uiPrefSaveTimer = null;
+      let _uiPrefsApplying = false;
+      function collectUiPrefs() {
+        const ui = {};
+        for (const k of UI_PREF_KEYS) {
+          try { const v = localStorage.getItem(k); if (v !== null && v !== undefined) ui[k] = v; } catch {}
+        }
+        return ui;
+      }
+      function scheduleSaveUiPrefs() {
+        if (_uiPrefsApplying) return;
+        try { if (_uiPrefSaveTimer) clearTimeout(_uiPrefSaveTimer); } catch {}
+        _uiPrefSaveTimer = setTimeout(async () => {
+          try {
+            await fetch('/api/settings', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ui: collectUiPrefs() })
+            });
+          } catch {}
+        }, 500);
+      }
+      try {
+        const _origSetItem = localStorage.setItem.bind(localStorage);
+        localStorage.setItem = function(k, v) {
+          _origSetItem(k, v);
+          if (!_uiPrefsApplying && UI_PREF_KEYS.includes(k)) scheduleSaveUiPrefs();
+        };
+      } catch {}
+      function applyUiPrefs(ui) {
+        if (!ui || typeof ui !== 'object') return;
+        _uiPrefsApplying = true;
+        try {
+          for (const [k,v] of Object.entries(ui)) {
+            if (!UI_PREF_KEYS.includes(k)) continue;
+            try { if (v === null || v === undefined) continue; localStorage.setItem(k, String(v)); } catch {}
+          }
+          try { imageMode = localStorage.getItem('ria_ai_image_default') === '1'; } catch {}
+          try { tokenMode = (localStorage.getItem('ria_token_mode') === 'kompleks') ? 'kompleks' : 'hemat'; } catch {}
+          try { forcePlanMode = localStorage.getItem('ria_ai_force_plan') === '1'; } catch {}
+          try { if (typeof applyTheme === 'function') applyTheme(localStorage.getItem('ria_theme') || 'senja'); } catch {}
+          try { if (typeof setLanguage === 'function') setLanguage(getLang()); } catch {}
+          try { if (tokenModeSelectEl) tokenModeSelectEl.value = tokenMode; } catch {}
+          try { if (forcePlanModeEl) forcePlanModeEl.checked = !!forcePlanMode; } catch {}
+          try { if (typeof syncModeUI === 'function') syncModeUI(); } catch {}
+          try {
+            const savedModel = localStorage.getItem('ria_ai_model') || '';
+            if (savedModel && modelInput) {
+              const has = Array.from(modelInput.options || []).some(o => o.value === savedModel);
+              if (has) modelInput.value = savedModel;
+              else if (!modelInput.value) modelInput.value = savedModel;
+              try { updateHeaderModel(); } catch {}
+            }
+          } catch {}
+          try { if (typeof applySidebarCollapsed === 'function') applySidebarCollapsed(localStorage.getItem('ria_sidebar_collapsed') === '1'); } catch {}
+          try { if (typeof setAgentControls === 'function') setAgentControls(); } catch {}
+        } finally {
+          _uiPrefsApplying = false;
+        }
+      }
+      async function loadUiPrefsFromServer() {
+        try {
+          const r = await fetch('/api/settings', { cache: 'no-store' });
+          const data = await r.json().catch(() => ({}));
+          const ui = data && data.settings && data.settings.ui;
+          if (ui && typeof ui === 'object') applyUiPrefs(ui);
+        } catch {}
+      }
+
       function showError(message) {
         errorBanner.textContent = message;
         errorBanner.classList.toggle('show', Boolean(message));
@@ -5867,22 +5942,24 @@ Kriteria selesai: semua target/kriteria rencana terpenuhi atau dijelaskan jelas 
       // Tidak ada tab default; biarkan kosong jika belum ada tab
       syncRightPanelBtn();
       (async () => {
-        const settings = await loadAppSettings();
-        let ws = (settings && settings.workspaceDir) ? settings.workspaceDir : 'D:\ai\workspace';
-        try { const r = await fetch('/api/workspace'); const d = await r.json(); if (d && d.workspaceDir) ws = d.workspaceDir; } catch {}
-        window.__riaWorkspaceDir = ws;
-        setWorkspaceCurrentText(ws);
-        renderWsTabs(); renderWsContent();
-      })();
+        try { await loadUiPrefsFromServer(); } catch {}
+        try {
+          const settings = await loadAppSettings();
+          let ws = (settings && settings.workspaceDir) ? settings.workspaceDir : 'D:\\ai\\workspace';
+          try { const r = await fetch('/api/workspace'); const d = await r.json(); if (d && d.workspaceDir) ws = d.workspaceDir; } catch {}
+          window.__riaWorkspaceDir = ws;
+          setWorkspaceCurrentText(ws);
+          renderWsTabs(); renderWsContent();
+        } catch {}
 
-      loadStatus();
-      (async () => {
-        await loadChatList();
+        try { loadStatus(); } catch {}
+        try { await loadChatList(); } catch {}
         try {
           const lastId = localStorage.getItem('ria_last_chat_id');
           if (lastId) await loadChat(lastId);
         } catch {}
-        messageInput.focus();
+        try { applyUiPrefs(collectUiPrefs()); } catch {}
+        try { messageInput.focus(); } catch {}
       })();
     })();
 

@@ -13,6 +13,7 @@ function defaultSettings(baseDir) {
       allowedRoots: [baseDir],
     },
     workspaceDir: path.join(baseDir, 'workspace'),
+    ui: {},
   };
 }
 
@@ -39,7 +40,7 @@ function loadSettings(baseDir) {
     }
 
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    const out = { ...def, security: { ...def.security } };
+    const out = { ...def, security: { ...def.security }, ui: {} };
     if (raw && typeof raw === 'object') {
       if (raw.security && typeof raw.security === 'object') {
         if (typeof raw.security.sandbox === 'boolean') out.security.sandbox = raw.security.sandbox;
@@ -52,6 +53,9 @@ function loadSettings(baseDir) {
       }
       if (typeof raw.workspaceDir === 'string' && raw.workspaceDir.trim()) {
         out.workspaceDir = path.resolve(raw.workspaceDir.trim());
+      }
+      if (raw.ui && typeof raw.ui === 'object' && !Array.isArray(raw.ui)) {
+        out.ui = { ...raw.ui };
       }
     }
 
@@ -78,6 +82,7 @@ function saveSettings(baseDir, next) {
         : [baseDir],
     },
     workspaceDir: path.resolve(String(next.workspaceDir || path.join(baseDir, 'workspace'))),
+    ui: (next && next.ui && typeof next.ui === 'object' && !Array.isArray(next.ui)) ? { ...next.ui } : {},
   };
   const tmp = p + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(clean, null, 2), 'utf8');

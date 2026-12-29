@@ -116,7 +116,7 @@ function createRiaServer(options = {}) {
       pathname === '/api/open-path' ||
       pathname === '/api/pick-folder' ||
       pathname === '/api/workspace/select' ||
-      pathname === '/api/settings' ||
+      (pathname === '/api/settings' && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE')) ||
       pathname === '/api/maintenance/clean' ||
       pathname === '/api/mkdir' ||
       pathname === '/api/delete-path' ||
@@ -164,7 +164,7 @@ function createRiaServer(options = {}) {
       pathname === '/api/open-path' ||
       pathname === '/api/pick-folder' ||
       pathname === '/api/workspace/select' ||
-      pathname === '/api/settings' ||
+      (pathname === '/api/settings' && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE')) ||
       pathname === '/api/maintenance/clean' ||
       pathname === '/api/mkdir' ||
       pathname === '/api/delete-path' ||

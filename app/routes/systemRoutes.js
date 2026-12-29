@@ -81,7 +81,7 @@ function createSystemRoutes(deps) {
         const raw = await readBody(req, 256 * 1024);
         const payload = JSON.parse(raw || '{}');
         const current = getSettings();
-        const next = { ...current, security: { ...(current.security || {}) } };
+        const next = { ...current, security: { ...(current.security || {}) }, ui: { ...(current.ui || {}) } };
         if (payload.security && typeof payload.security === 'object') {
           if (typeof payload.security.sandbox === 'boolean') next.security.sandbox = payload.security.sandbox;
           if (typeof payload.security.fullAccess === 'boolean') next.security.fullAccess = payload.security.fullAccess;
@@ -90,6 +90,10 @@ function createSystemRoutes(deps) {
           if (Array.isArray(payload.security.allowedRoots)) next.security.allowedRoots = payload.security.allowedRoots;
         }
         if (typeof payload.workspaceDir === 'string' && payload.workspaceDir.trim()) next.workspaceDir = payload.workspaceDir.trim();
+        if (payload.ui && typeof payload.ui === 'object' && !Array.isArray(payload.ui)) {
+          // merge UI prefs (last-write wins per key)
+          next.ui = { ...(current.ui || {}), ...payload.ui };
+        }
         if (next.security.fullAccess === true) next.security.sandbox = false;
         const saved = saveSettings(next);
         sendJson(res, 200, { ok: true, settings: saved });
