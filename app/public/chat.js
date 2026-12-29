@@ -43,6 +43,19 @@
       let activeWsTabId = null;
       if (window.riaDesktop && window.riaDesktop.isDesktop && window.riaDesktop.browserHide) { window.riaDesktop.browserHide().catch(()=>{}); }
       let wsTabSeq = 1;
+      const MAX_WS_TABS = 8;
+
+      function enforceWsTabLimit(keepId = null) {
+        while (wsTabs.length > MAX_WS_TABS) {
+          const idx = wsTabs.findIndex((t) => t.id !== keepId && t.id !== activeWsTabId && !t.pinned);
+          if (idx === -1) break;
+          const [removed] = wsTabs.splice(idx, 1);
+          if (!removed) break;
+          if (typeof _webPreviewTabId !== 'undefined' && removed.id === _webPreviewTabId) _webPreviewTabId = null;
+          if (typeof _filePreviewTabId !== 'undefined' && removed.id === _filePreviewTabId) _filePreviewTabId = null;
+          if (typeof _pyTabId !== 'undefined' && removed.id === _pyTabId) _pyTabId = null;
+        }
+      }
 
             function wsIconFor(type) {
         if (type === 'folder') return '📁';
@@ -986,8 +999,10 @@
           transient: !!opts.transient,
           autoCloseMs: Number(opts.autoCloseMs || 0) || 0,
         };
+        enforceWsTabLimit(activeWsTabId);
         wsTabs.push(tab);
         if (activate) activeWsTabId = tab.id;
+        enforceWsTabLimit(tab.id);
         renderWsTabs(); renderWsContent();
         if (tab.transient && !tab.pinned && tab.autoCloseMs > 0) scheduleAutoCloseTab(tab.id, tab.autoCloseMs);
         return tab;

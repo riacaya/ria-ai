@@ -1,4 +1,7 @@
-const { spawnSync } = require('child_process');
+const { spawnSync, spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 let cached = null;
 let cachedAt = 0;
@@ -11,7 +14,7 @@ function probePython() {
       const r = spawnSync(cmd, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
       const out = ((r.stdout || '') + (r.stderr || '')).trim();
       if (r.status === 0 && /python\s+\d/i.test(out)) {
-        return { cmd, version: out.replace(/^Pythons*/i, '').trim(), raw: out };
+        return { cmd, version: out.replace(/^Python\s*/i, '').trim(), raw: out };
       }
     } catch {}
   }
@@ -126,38 +129,70 @@ function getPythonCapabilitiesCached() {
 function refreshPythonCapabilitiesAsync() {
   if (refreshPythonCapabilitiesAsync._running) return refreshPythonCapabilitiesAsync._promise;
   refreshPythonCapabilitiesAsync._running = true;
+  refreshPythonCapabilitiesAsync._lastAttemptAt = Date.now();
+
+  const scriptPath = path.join(os.tmpdir(), 'ria-capability-probe-' + process.pid + '.js');
+  const probeCode = "try{const m=require(process.argv[2]);process.stdout.write(JSON.stringify(m.computePythonCapabilities()));}catch(e){process.stdout.write(JSON.stringify({ok:false,error:String(e&&e.message||e),stack:String(e&&e.stack||'')}));}";
+  try { fs.writeFileSync(scriptPath, probeCode, 'utf8'); } catch {}
+
   refreshPythonCapabilitiesAsync._promise = new Promise((resolve) => {
-    const { spawn } = require('child_process');
-    const script = `
-      try {
-        const { computePythonCapabilities } = require('./services/capabilityService');
-        console.log(JSON.stringify(computePythonCapabilities()));
-      } catch (e) {
-        console.log(JSON.stringify({ ok:false, error: String(e && e.message || e) }));
-      }
-    `;
-    // run in a separate process to avoid blocking the server event loop
-    const child = spawn(process.execPath, ['-e', `try{const m=require(${JSON.stringify(__filename.replace(/\\/g,'/'))});process.stdout.write(JSON.stringify(m.computePythonCapabilities()))}catch(e){process.stdout.write(JSON.stringify({ok:false,error:String(e&&e.message||e)}))}`], {
-      cwd: process.cwd(),
+    const child = spawn(process.execPath, [scriptPath, __filename], {
+      cwd: path.dirname(__filename),
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
-    child.stdout.on('data', (d) => { out += d; });
-    child.on('close', () => {
-      try {
-        const parsed = JSON.parse((out || '').trim());
-        if (parsed && parsed.ok) { cached = parsed; cachedAt = Date.now(); }
-        refreshPythonCapabilitiesAsync._running = false;
-        resolve(cached || parsed);
-      } catch {
-        refreshPythonCapabilitiesAsync._running = false;
+    let err = '';
+    child.stdout.on('data', (d) => { out += d; if (out.length > 2_000_000) out = out.slice(-2_000_000); });
+    child.stderr.on('data', (d) => { err += d; if (err.length > 200_000) err = err.slice(-200_000); });
+
+    const finish = (parsed, errorMsg) => {
+      try { fs.unlinkSync(scriptPath); } catch {}
+      refreshPythonCapabilitiesAsync._running = false;
+      if (parsed && parsed.ok) {
+        cached = parsed;
+        cachedAt = Date.now();
+        refreshPythonCapabilitiesAsync._lastError = null;
         resolve(cached);
+        return;
+      }
+      const errText = errorMsg || (parsed && parsed.error) || (err || '').trim() || 'Probe gagal tanpa output.';
+      refreshPythonCapabilitiesAsync._lastError = errText;
+      if (!cached) {
+        cached = {
+          ok: false,
+          checkedAt: new Date().toISOString(),
+          python: { available: null, cmd: null, version: null },
+          modules: [],
+          missing: [],
+          hints: ['Pemeriksaan kapabilitas Python gagal: ' + errText],
+          summary: { pythonAvailable: null, totalModules: 0, availableModules: 0, missingModules: 0 },
+          pending: false,
+          error: errText,
+        };
+        cachedAt = Date.now();
+      }
+      resolve(cached);
+    };
+
+    child.on('close', (code) => {
+      try {
+        const raw = String(out || '').trim();
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed) return finish(null, `Probe keluar tanpa output JSON (exit ${code}). ${err ? 'stderr: ' + err.trim().slice(0, 500) : ''}`.trim());
+        return finish(parsed, null);
+      } catch (e) {
+        return finish(null, `Output probe tidak valid (exit ${code}): ${String(e && e.message || e)}. ${err ? 'stderr: ' + err.trim().slice(0, 500) : ''}`.trim());
       }
     });
-    child.on('error', () => { refreshPythonCapabilitiesAsync._running = false; resolve(cached); });
+    child.on('error', (e) => {
+      finish(null, String(e && e.message || e));
+    });
   });
   return refreshPythonCapabilitiesAsync._promise;
 }
+
+// Warm cache in background (non-blocking) so /api/capabilities doesn't stay pending.
+try { refreshPythonCapabilitiesAsync().catch(() => {}); } catch {}
 
 module.exports = { getPythonCapabilities, getPythonCapabilitiesCached, refreshPythonCapabilitiesAsync, computePythonCapabilities };
