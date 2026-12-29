@@ -97,15 +97,34 @@ function createRiaServer(options = {}) {
 
   function requireLocalApiToken(req, res, pathname) {
     // Endpoint sensitif butuh token lokal (CSRF-hardening untuk localhost).
+    const method = String(req.method || 'GET').toUpperCase();
+    const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
     const sensitive = (
-      (req.method === 'POST' && (pathname === '/api/shutdown' || pathname === '/api/shutdown/cancel')) ||
-      (pathname === '/api/config' && req.method === 'POST') ||
+      (method === 'POST' && (pathname === '/api/shutdown' || pathname === '/api/shutdown/cancel')) ||
+      (pathname === '/api/config' && isMutating) ||
       pathname.startsWith('/api/devtools/') ||
       pathname.startsWith('/api/system/') ||
+      pathname.startsWith('/api/automation/') ||
+      pathname.startsWith('/api/git/') ||
+      pathname.startsWith('/api/runs/') ||
+      pathname.startsWith('/api/task/') ||
       pathname === '/api/run-cmd' ||
       pathname === '/api/run-powershell' ||
+      pathname === '/api/run-ps1' ||
       pathname === '/api/start-app' ||
-      pathname === '/api/kill-process'
+      pathname === '/api/kill-process' ||
+      pathname === '/api/open-path' ||
+      pathname === '/api/pick-folder' ||
+      pathname === '/api/workspace/select' ||
+      pathname === '/api/settings' ||
+      pathname === '/api/maintenance/clean' ||
+      pathname === '/api/mkdir' ||
+      pathname === '/api/delete-path' ||
+      pathname === '/api/move-path' ||
+      pathname === '/api/copy-path' ||
+      pathname === '/api/append-file' ||
+      pathname === '/api/write-file' ||
+      pathname === '/api/edit-file'
     );
     if (!sensitive) return true;
     const headerToken = String(req.headers['x-ria-token'] || '').trim();
@@ -134,10 +153,26 @@ function createRiaServer(options = {}) {
       pathname.startsWith('/api/devtools/') ||
       pathname.startsWith('/api/system/') ||
       pathname.startsWith('/api/automation/') ||
+      pathname.startsWith('/api/git/') ||
+      pathname.startsWith('/api/runs/') ||
+      pathname.startsWith('/api/task/') ||
       pathname === '/api/run-cmd' ||
       pathname === '/api/run-powershell' ||
+      pathname === '/api/run-ps1' ||
       pathname === '/api/start-app' ||
       pathname === '/api/kill-process' ||
+      pathname === '/api/open-path' ||
+      pathname === '/api/pick-folder' ||
+      pathname === '/api/workspace/select' ||
+      pathname === '/api/settings' ||
+      pathname === '/api/maintenance/clean' ||
+      pathname === '/api/mkdir' ||
+      pathname === '/api/delete-path' ||
+      pathname === '/api/move-path' ||
+      pathname === '/api/copy-path' ||
+      pathname === '/api/append-file' ||
+      pathname === '/api/write-file' ||
+      pathname === '/api/edit-file' ||
       pathname === '/api/chat'
     );
     if (!isSensitive) return true;
@@ -146,7 +181,9 @@ function createRiaServer(options = {}) {
     const group = pathname.startsWith('/api/chat') ? 'chat'
       : (pathname.startsWith('/api/devtools/') ? 'devtools'
       : (pathname.startsWith('/api/system/') ? 'system'
-      : (pathname.startsWith('/api/automation/') ? 'automation' : 'sensitive')));
+      : (pathname.startsWith('/api/automation/') ? 'automation'
+      : (pathname.startsWith('/api/git/') ? 'git'
+      : (pathname.startsWith('/api/runs/') ? 'runs' : 'sensitive')))));
     const limit = group === 'chat' ? 60 : 30;
     const windowMs = 60_000;
     const r = checkRateLimit({ key: `${ip}:${group}`, limit, windowMs });
