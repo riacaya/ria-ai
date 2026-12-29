@@ -556,6 +556,7 @@ function createChatHandlers({ loadConfig, localApiToken }) {
       }
 
       let full = '';
+      let fullReasoning = '';
       let modelUsed = model;
       let buffer = '';
       let finishReason = '';
@@ -603,6 +604,19 @@ function createChatHandlers({ loadConfig, localApiToken }) {
           if (piece) {
             full += piece;
             sse('delta', { text: piece });
+          } else {
+            const reasoningPiece = (typeof delta?.reasoning_content === 'string') ? delta.reasoning_content
+              : (typeof delta?.reasoning === 'string') ? delta.reasoning
+              : (typeof delta?.thinking === 'string') ? delta.thinking
+              : '';
+            if (reasoningPiece) fullReasoning += reasoningPiece;
+          }
+          // Some providers send both content and reasoning; capture reasoning too when present.
+          if (piece) {
+            const reasoningPiece = (typeof delta?.reasoning_content === 'string') ? delta.reasoning_content
+              : (typeof delta?.reasoning === 'string') ? delta.reasoning
+              : '';
+            if (reasoningPiece) fullReasoning += reasoningPiece;
           }
           if (Array.isArray(delta?.tool_calls)) mergeToolCallDelta(delta.tool_calls);
           const errMsg = evt?.error?.message;
@@ -628,6 +642,11 @@ function createChatHandlers({ loadConfig, localApiToken }) {
         sse('error', { error: `Respons model terpotong (finish_reason:length).${finalToolCalls.length ? ' Tool call tidak lengkap.' : ''} Coba ulang dengan max_tokens lebih besar / pecah langkah.`, model: modelUsed, finish_reason: finishReason });
         res.end();
         return;
+      }
+
+      if (!full && fullReasoning && !finalToolCalls.length) {
+        // Fallback: beberapa model (reasoning-only) mengembalikan teks di reasoning/reasoning_content.
+        full = fullReasoning;
       }
 
       if (!full && !finalToolCalls.length) {
