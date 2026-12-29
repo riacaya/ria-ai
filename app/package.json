@@ -13,6 +13,7 @@
     "test:ui": "jest",
     "verify": "npm run check:all",
     "check:all": "npm run check && npm run lint:css && npm run test:ui -- --runInBand",
+    "doctor": "node scripts/doctor.js",
     "desktop": "electron desktop/main.js",
     "desktop:install": "npm install -D electron"
   },

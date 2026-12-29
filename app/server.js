@@ -6,6 +6,7 @@ const { URL } = require('url');
 
 const { logEvent } = require('./lib/logger');
 const { checkRequestOrigin } = require('./lib/originGuard');
+const { checkRateLimit, cleanup: cleanupRateLimit } = require('./lib/rateLimit');
 const sandbox = require('./lib/sandbox');
 const configLib = require('./lib/config');
 const chats = require('./lib/chats');
@@ -125,6 +126,46 @@ function createRiaServer(options = {}) {
     return false;
   }
 
+  function requireRateLimit(req, res, pathname) {
+    const method = String(req.method || 'GET').toUpperCase();
+    const isSensitive = (
+      (method === 'POST' && (pathname === '/api/shutdown' || pathname === '/api/shutdown/cancel')) ||
+      (pathname === '/api/config' && (method === 'POST' || method === 'PUT' || method === 'DELETE')) ||
+      pathname.startsWith('/api/devtools/') ||
+      pathname.startsWith('/api/system/') ||
+      pathname.startsWith('/api/automation/') ||
+      pathname === '/api/run-cmd' ||
+      pathname === '/api/run-powershell' ||
+      pathname === '/api/start-app' ||
+      pathname === '/api/kill-process' ||
+      pathname === '/api/chat'
+    );
+    if (!isSensitive) return true;
+
+    const ip = String(req.socket && req.socket.remoteAddress || 'local').replace('::ffff:', '') || 'local';
+    const group = pathname.startsWith('/api/chat') ? 'chat'
+      : (pathname.startsWith('/api/devtools/') ? 'devtools'
+      : (pathname.startsWith('/api/system/') ? 'system'
+      : (pathname.startsWith('/api/automation/') ? 'automation' : 'sensitive')));
+    const limit = group === 'chat' ? 60 : 30;
+    const windowMs = 60_000;
+    const r = checkRateLimit({ key: `${ip}:${group}`, limit, windowMs });
+    res.setHeader('X-RateLimit-Limit', String(r.limit));
+    res.setHeader('X-RateLimit-Remaining', String(r.remaining));
+    res.setHeader('X-RateLimit-Reset-Ms', String(r.resetMs));
+    if (r.ok) return true;
+
+    const requestId = String(res.getHeader('X-Request-Id') || '').trim();
+    logEvent('request.rate_limited', { path: pathname, method, ip, group, limit: r.limit, count: r.count, requestId }, 'warn');
+    res.writeHead(429, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Retry-After': String(Math.max(1, Math.ceil(r.resetMs / 1000))),
+    });
+    res.end(JSON.stringify({ ok: false, error: 'Terlalu banyak request. Coba lagi sebentar.', requestId, retryAfterMs: r.resetMs }));
+    return false;
+  }
+
   const handleApi = createApiRouter({
     loadConfig,
     getSecurity,
@@ -233,6 +274,7 @@ function createRiaServer(options = {}) {
       pathname = url.pathname;
 
       if (!requireLocalApiToken(req, res, pathname)) return;
+      if (!requireRateLimit(req, res, pathname)) return;
 
       if (req.method === 'POST' && pathname === '/api/shutdown') {
         const bodyRaw = await (async () => { try { return await require('./services/http').readBody(req, 16 * 1024); } catch { return ''; } })();
