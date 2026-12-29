@@ -1,0 +1,12 @@
+{
+  "security": {
+    "sandbox": false,
+    "fullAccess": true,
+    "allowAdminActions": true,
+    "allowDesktopAutomation": true,
+    "allowedRoots": [
+      "D:\\ai"
+    ]
+  },
+  "workspaceDir": "D:\\ai\\workspace"
+}

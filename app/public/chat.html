@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="senja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ria AI</title>
+  <link rel="icon" type="image/png" href="ria-ai-icon.png" />
+  <link rel="stylesheet" href="chat.css?v=20260405zj" />
+</head>
+<body>
+  <div class="app">
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="side-head">
+        <button id="sidebarCollapseBtn" class="head-icon-btn" type="button" title="Ciutkan / lebarkan sidebar" aria-label="Ciutkan sidebar">
+          <span class="mi">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg>
+          </span>
+        </button>
+        <span class="side-head-title">Menu</span>
+      </div>
+
+      <div class="side-body">
+        <div class="side-group side-actions-top">
+          <button id="newChatBtn" class="menu-btn" type="button">
+            <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span>Chat Baru</span>
+          </button>
+        </div>
+
+        <div class="side-group side-group-model">
+          <div class="side-label side-label-action" id="sidebarModelIcon" title="Model AI">
+            <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z"/></svg></span>
+            <span>Model AI</span>
+          </div>
+          <div class="field-inline">
+            <select id="modelInput" aria-label="Pilih model AI"></select>
+          </div>
+        </div>
+
+        <div class="side-group side-group-workspace">
+          <div class="side-label side-label-action" id="sidebarWorkspaceIcon" title="Workspace">
+            <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span>Workspace</span>
+          </div>
+          <div id="workspaceCurrent" class="workspace-current" title="Folder kerja aktif">-</div>
+          <button id="pickWorkspaceBtn" class="mini-btn" type="button">Pilih folder</button>
+        </div>
+
+        <div class="side-group side-group-chats">
+          <div class="side-group-head">
+            <div class="side-label history-label side-label-action" id="sidebarHistoryIcon" title="History">
+              <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <span>History</span>
+            </div>
+          </div>
+          <div id="clearHistorySidebarWrap" style="padding:0 10px 8px;">
+            <button id="clearHistorySidebarBtn" class="mini-btn" type="button" title="Hapus semua riwayat chat" style="width:100%;color:#d46a6a;border-color:rgba(212,106,106,.35);">
+              <span class="mi" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></span>
+              <span class="btn-label">Hapus semua riwayat</span>
+            </button>
+          </div>
+          <div class="chat-list" id="chatList"></div>
+        </div>
+
+        <div class="side-group side-bottom">
+          <button id="settingsBtn" class="menu-btn" type="button">
+            <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .3 1.7 1.7 0 0 0-.82 1.46V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 8.07 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.6 15a1.7 1.7 0 0 0-.3-1 1.7 1.7 0 0 0-1.46-.82H2a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 3.6 8.07a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8 3.6a1.7 1.7 0 0 0 1-.3A1.7 1.7 0 0 0 9.82 1.84V2a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.46 1.7 1.7 0 0 0 1 .3 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8a1.7 1.7 0 0 0 .3 1 1.7 1.7 0 0 0 1.46.82H22a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.46 1Z"/></svg></span>
+            <span>Pengaturan</span>
+          </button>
+          <button id="logoutBtn" class="menu-btn danger" type="button">
+            <span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/></svg></span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="resize-handle" id="leftResizeHandle" aria-hidden="true"></div>
+
+    <!-- ================= Chat ================= -->
+    <main class="chat-shell">
+      <div class="mobile-bar">
+        <button id="menuBtn" class="mobile-menu-btn" type="button" title="Menu" aria-label="Buka menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="mobile-brand">
+          <div class="mobile-title-row">
+            <span class="mobile-title">Ria AI</span>
+            <span class="dot" id="mobileStatusDot" title="Memeriksa..."></span>
+          </div>
+        </div>
+        <button id="rightPanelBtnMobile" class="mobile-menu-btn" type="button" title="Buka bilah kanan" aria-label="Buka bilah kanan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+        </button>
+      </div>
+
+      <div class="main-head">
+        <div class="main-head-left">
+          <div class="main-title-row">
+            <span class="main-title">Ria AI</span>
+          </div>
+          <div class="user-badge" id="userBadge">workspace</div>
+        </div>
+        <div class="main-head-actions">
+          <div class="main-head-model-wrap">
+            <div class="main-head-model" id="headerModel"></div>
+            <span class="dot" id="statusDot" title="Memeriksa..."></span>
+          </div>
+          <button id="rightPanelOpenBtn" class="head-icon-btn" type="button" title="Panel" aria-label="Panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 19z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <h2>Apa yang mau dikerjakan?</h2>
+          <p>Tulis tugas, pertanyaan, atau minta scan/fix kode. Ria akan pakai tool bila perlu.</p>
+        </div>
+      </div>
+
+      <div class="typing" id="typing"><span id="agentStepLabel" class="agent-step-label" title="Langkah agent">step 0 · 0 tools</span><span id="typingText">Bekerja...</span><span id="workingDots" class="working-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
+      <div class="error-banner" id="errorBanner"></div>
+
+      <div class="composer-wrap">
+        <div class="attachments" id="attachments"></div>
+        <div class="composer">
+          <input type="file" id="fileInput" multiple hidden />
+
+          <button id="attachBtn" class="attach-btn" type="button" title="Lampirkan file" aria-label="Lampirkan file">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.8 8.8a5 5 0 0 1-7.1-7.1l9.3-9.3a3.3 3.3 0 0 1 4.7 4.7l-9.3 9.3a1.7 1.7 0 0 1-2.4-2.4l8.8-8.8"/></svg>
+          </button>
+
+          <button id="imgGenBtn" class="attach-btn img-gen-btn" type="button" title="Mode gambar" aria-label="Mode gambar" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+          </button>
+          <textarea id="messageInput" rows="1" placeholder="Minta AI mengerjakan tugas (agent)..." aria-label="Pesan"></textarea>
+          <button id="sendBtn" class="send-btn" type="button" title="Kirim" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div class="resize-handle" id="rightResizeHandle" aria-hidden="true"></div>
+
+    <!-- ================= Right panel / Workspace ================= -->
+    <aside class="right-panel" id="rightPanel" aria-label="Workspace">
+      <div class="right-head right-head-with-tabs">
+        <div class="ws-tabs-wrap">
+          <div class="ws-tabs ws-tabs-header" id="wsTabs"></div>
+          <button id="wsNewEmptyTabBtn" class="rp-icon-btn ws-newtab-btn" type="button" title="Tab baru" aria-label="Tab baru">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <div class="right-head-actions">
+          <button id="rightPanelClose" class="rp-icon-btn" type="button" title="Tutup panel" aria-label="Tutup panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 19z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+          </button>
+        </div>
+      </div>
+
+
+
+      <div class="ws-openbar" style="display:none;">
+        <input id="wsSmartInput" class="rp-input ws-smart-input" type="text" spellcheck="false" autocomplete="off" placeholder="Buka URL atau path file/folder" aria-label="Buka URL, path, atau teks" />
+      </div>
+      <div class="ws-content" id="wsContent">
+        <div class="ws-empty">Pilih folder untuk melihat file.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ================= Settings modal ================= -->
+  <div class="settings-panel" id="settingsPanel" hidden>
+    <div class="settings-backdrop" id="settingsBackdrop"></div>
+    <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="settings-layout">
+        <nav class="settings-tabs settings-nav" role="tablist" aria-label="Bagian pengaturan">
+          <button id="settingsClose" class="settings-nav-back" type="button" title="Kembali" aria-label="Kembali">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </span>
+            <span class="settings-tab-label">Kembali</span>
+          </button>
+          <div class="settings-nav-divider" aria-hidden="true"></div>
+          <button type="button" class="settings-tab active" data-settings-tab="api" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 7h8M8 12h8M8 17h5"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+            </span>
+            <span class="settings-tab-label">API &amp; Model</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="mode" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/></svg>
+            </span>
+            <span class="settings-tab-label">Mode</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="tampilan" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M14 3h7v7"/><path d="M21 3l-7 7"/></svg>
+            </span>
+            <span class="settings-tab-label">Tampilan</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="workspace" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </span>
+            <span class="settings-tab-label">Workspace</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="log" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><path d="M19 15v6M16 18h6"/></svg>
+            </span>
+            <span class="settings-tab-label">Log</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="skill" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </span>
+            <span class="settings-tab-label">Skill</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="guide" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" opacity="0"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+            </span>
+            <span class="settings-tab-label">Panduan</span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="about" role="tab">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.5" r="1"/></svg>
+            </span>
+            <span class="settings-tab-label">About</span>
+          </button>
+        </nav>
+
+        <div class="settings-body">
+          <div class="settings-pane-head" id="settingsPaneHead">
+            <div class="settings-pane-head-icon" id="settingsPaneIcon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+            </div>
+            <div class="settings-pane-head-text">
+              <div class="settings-pane-title" id="settingsPaneTitle">API &amp; Model</div>
+              <div class="settings-pane-sub" id="settingsPaneSub">Atur koneksi model dan kunci API</div>
+            </div>
+          </div>
+        <!-- API & Model -->
+        <div class="settings-tab-pane" data-settings-pane="api">
+          <div class="setting-group" style="margin-bottom:14px;">
+            <label class="setting-label" for="apiModelSelect">Model</label>
+            <select id="apiModelSelect" class="setting-select"></select>
+            <div class="setting-hint">Daftar model sama dengan yang dipakai di bilah kiri.</div>
+          </div>
+
+          <div class="api-field-grid">
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiFieldName">Nama</label>
+              <input id="apiFieldName" class="setting-select" type="text" autocomplete="off" placeholder="Contoh: TokenAAS Qwen" />
+            </div>
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiFieldBaseUrl">URL</label>
+              <input id="apiFieldBaseUrl" class="setting-select" type="url" spellcheck="false" autocomplete="off" placeholder="https://.../v1/chat/completions" />
+            </div>
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiFieldApiKey">API Key</label>
+              <input id="apiFieldApiKey" class="setting-select" type="password" autocomplete="new-password" placeholder="sk-..." aria-describedby="apiFieldApiKeyHelp" />
+              <div id="apiFieldApiKeyHelp" class="field-help" style="font-size:11px;color:var(--muted);margin-top:4px;">Kunci API disimpan lokal di API/api.json. Jangan bagikan.</div>
+            </div>
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiFieldModelId">ID Model</label>
+              <input id="apiFieldModelId" class="setting-select" type="text" spellcheck="false" autocomplete="off" placeholder="qwen3.8-flash" />
+            </div>
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiCfgDefaultModel">Default Model</label>
+              <input id="apiCfgDefaultModel" class="setting-select" type="text" spellcheck="false" autocomplete="off" placeholder="id model default" />
+            </div>
+            <div class="api-field api-field-full">
+              <label class="setting-label" for="apiFieldImageModel">Image Model (opsional)</label>
+              <input id="apiFieldImageModel" class="setting-select" type="text" spellcheck="false" autocomplete="off" placeholder="model image untuk provider ini (jika ada)" />
+              <div class="setting-hint">Dipakai untuk generate gambar. Kosongkan jika belum ada.</div>
+            </div>
+          </div>
+
+          <div class="rp-row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
+            <button id="apiCfgAddModel" class="rp-btn rp-btn-secondary" type="button">+ Tambah Model</button>
+            <button id="apiCfgDeleteModel" class="rp-btn rp-btn-secondary" type="button">Hapus Model</button>
+            <button id="apiCfgSave" class="rp-btn" type="button">Simpan</button>
+            <button id="apiCfgReload" class="rp-btn rp-btn-secondary" type="button">Muat Ulang</button>
+          </div>
+          <div id="apiCfgStatus" class="setting-hint" style="margin-top:8px;"></div>
+          <div class="api-path setting-hint">File: <span id="apiCfgPath">-</span></div>
+        </div>
+
+        <!-- Tampilan -->
+        <div class="settings-tab-pane" data-settings-pane="tampilan" hidden>
+          <div class="setting-group">
+            <label class="setting-label" for="themeSelect">Tema</label>
+            <select id="themeSelect" class="setting-select">
+              <option value="senja">Senja</option>
+              <option value="dark">Dark</option>
+              <option value="elegan">Elegan</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label" for="appLang">Bahasa / Language</label>
+            <select id="appLang" class="setting-select">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+            <div class="setting-hint">Mengubah bahasa tampilan aplikasi.</div>
+          </div>
+        </div>
+
+        <!-- Mode -->
+        <div class="settings-tab-pane" data-settings-pane="mode" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Mode</div>
+            <div class="setting-hint">Agent/tool selalu aktif. Semua tool tersedia di setiap chat (termasuk chat pertama); model memutuskan sendiri kapan memanggil tool (web, file, cmd, dll).</div>
+            <label class="setting-check" style="margin-top:10px;"><input type="checkbox" id="forcePlanMode" /> Wajibkan plan untuk tugas kompleks</label>
+            <div class="setting-hint">Jika aktif: untuk analisa/coding/tugas multi-langkah, agent harus mulai dengan <code>create_plan</code> (target, scope, langkah, kriteria selesai) lalu update progres. Pertanyaan sederhana tetap boleh langsung dijawab.</div>
+            <label class="setting-label" for="tokenModeSelect" style="margin-top:10px;">Mode Token</label>
+            <select id="tokenModeSelect" class="setting-select">
+              <option value="hemat">Hemat (lebih irit token)</option>
+              <option value="kompleks">Kompleks (konteks &amp; jawaban lebih panjang)</option>
+            </select>
+            <div class="setting-hint">Hemat: respons ringkas/konteks dipadatkan. Kompleks: konteks &amp; jawaban lebih besar untuk coding/analisa berat.</div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Batas Proses Agent</div>
+            <label class="setting-check"><input type="checkbox" id="agentUnlimited" /> Mode agent sangat longgar (soft-cap)</label>
+            <div class="setting-hint">Jika aktif: soft-cap longgar (50 langkah / 100 tool). Jika mati: batas Kompleks 32/64, Hemat 8/12. Tetap ada rem + 1 verifikasi + finalisasi paksa agar jawaban tetap keluar.</div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Akses PC (Sandbox)</div>
+            <label class="setting-check"><input type="checkbox" id="pcFullAccess" /> Izinkan akses PC penuh (di luar folder app)</label>
+            <div class="setting-hint" id="pcAccessStatus">Memuat status akses...</div>
+            <div class="setting-hint">Jika aktif, sandbox path dimatikan dan AI bisa akses path di PC (sesuai izin aksi). Jika mati, akses dibatasi ke allowed roots.</div>
+            <label class="setting-check" style="margin-top:10px;"><input type="checkbox" id="allowAdminActions" /> Izinkan jalankan PS1/CMD sebagai Administrator (UAC)</label>
+            <div class="setting-hint" id="adminActionsStatus">Mode admin nonaktif.</div>
+            <div class="setting-hint">Saat aktif dan tool meminta mode admin, Windows akan menampilkan prompt UAC. Gunakan hanya di PC pribadi tepercaya.</div>
+            <label class="setting-check" style="margin-top:10px;"><input type="checkbox" id="allowDesktopAutomation" /> Izinkan automasi desktop &amp; browser (mouse, keyboard, klik)</label>
+            <div class="setting-hint" id="desktopAutomationStatus">Automasi desktop &amp; browser nonaktif.</div>
+            <div class="setting-hint">Untuk tool kontrol cursor/klik app desktop dan automasi browser eksternal (Playwright/CDP). Aktifkan hanya saat dibutuhkan di PC pribadi.</div>
+            <div class="rp-row" style="margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button id="installPlaywrightBtn" class="rp-btn rp-btn-secondary" type="button">Install Playwright Chromium</button>
+              <span id="installPlaywrightStatus" class="setting-hint" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Reset</div>
+            <div class="setting-hint">Mengembalikan pengaturan UI ke default (riwayat chat tidak dihapus).</div>
+            <button id="resetSettingsBtn" class="theme-btn" type="button">Reset pengaturan ke default</button>
+          </div>
+        </div>
+
+        <!-- Workspace -->
+        <div class="settings-tab-pane" data-settings-pane="workspace" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Folder Kerja</div>
+            <div class="setting-hint">Folder aktif yang dipakai sebagai workspace.</div>
+            <div id="workspaceCurrentSettings" class="workspace-current workspace-current-settings" title="Folder kerja aktif">-</div>
+            <div class="rp-row" style="margin-top:8px; gap:8px; flex-wrap:wrap;">
+              <button id="pickWorkspaceBtnSettings" class="rp-btn rp-btn-secondary" type="button">Pilih folder</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Riwayat Chat</div>
+            <div class="setting-hint">Menghapus semua riwayat chat. Perlu konfirmasi.</div>
+            <button id="clearBtn" class="danger-btn" type="button"><span id="deleteAllChatsBtn">Hapus semua riwayat chat</span></button>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Backup & Export</div>
+            <div class="setting-hint">Backup semua chat + task-state (+ settings browser) ke ZIP. Export chat aktif ke Markdown/JSON/PDF.</div>
+            <div class="rp-row" style="margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button id="backupAllBtn" class="rp-btn rp-btn-secondary" type="button">Backup ZIP (chat+settings)</button>
+              <button id="exportChatMdBtn" class="rp-btn rp-btn-secondary" type="button">Export chat (MD)</button>
+              <button id="exportChatJsonBtn" class="rp-btn rp-btn-secondary" type="button">Export chat (JSON)</button>
+              <button id="exportChatPdfBtn" class="rp-btn rp-btn-secondary" type="button">Export chat (PDF)</button>
+            </div>
+            <div id="backupExportStatus" class="setting-hint" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Cookies</div>
+            <div class="setting-hint">Menghapus cookies browser untuk situs ini.</div>
+            <button id="clearCookiesBtn" class="danger-btn" type="button">Bersihkan cookies</button>
+            <div id="clearCookiesStatus" class="setting-hint" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Bersihkan Sampah</div>
+            <div class="setting-hint">Menghapus isi folder <code>.trash</code> (chat terhapus) dan <code>task-state</code> (checkpoint task) di data chat.</div>
+            <button id="cleanTrashBtn" class="danger-btn" type="button">Bersihkan .trash &amp; task-state</button>
+            <div id="cleanTrashStatus" class="setting-hint" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Log -->
+        <div class="settings-tab-pane" data-settings-pane="log" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Log Aplikasi</div>
+            <div class="setting-hint">Menampilkan isi <code>logs/app-debug.log</code> (tail). Sinkron otomatis saat tab ini aktif.</div>
+            <div class="rp-row" style="margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button id="logRefreshBtn" class="rp-btn rp-btn-secondary" type="button">Refresh</button>
+              <button id="logSaveAsBtn" class="rp-btn rp-btn-secondary" type="button">Save As...</button>
+              <label class="setting-check" style="margin:0;"><input type="checkbox" id="logAutoRefresh" checked /> Auto refresh</label>
+              <span id="logStatus" class="setting-hint" style="margin:0;">-</span>
+            </div>
+          </div>
+          <div class="setting-group log-group">
+            <pre id="logOutput" class="log-output" aria-label="Log aplikasi">Memuat log...</pre>
+          </div>
+        </div>
+
+        <!-- Skill / Tools -->
+        <div class="settings-tab-pane" data-settings-pane="skill" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Daftar Tool App</div>
+            <div class="setting-hint">Daftar ini diambil otomatis dari konfigurasi tool app (<code>agent-config.js</code>). Jika tool baru ditambahkan, daftar ini ikut bertambah.</div>
+            <div id="skillToolCount" class="setting-hint" style="margin-top:6px;"></div>
+          </div>
+          <div id="skillToolList" class="skill-tool-list"></div>
+        </div>
+
+        <!-- Panduan -->
+        <div class="settings-tab-pane" data-settings-pane="guide" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Panduan Penggunaan</div>
+            <div class="setting-hint">Ringkasan cara memakai RiaAI. Untuk versi lengkap, buka halaman panduan.</div>
+            <div class="rp-row" style="margin-top:8px; gap:8px; flex-wrap:wrap;">
+              <a class="rp-btn rp-btn-secondary" href="panduan.html" target="_blank" rel="noopener">Buka Panduan Lengkap</a>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Mulai Cepat</div>
+            <div class="guide-list">
+              <div class="guide-item"><strong>1. Atur model:</strong> Buka tab <em>API &amp; Model</em>, isi URL/API key/model, lalu klik <em>Simpan</em>.</div>
+              <div class="guide-item"><strong>2. Pilih folder kerja:</strong> Buka tab <em>Workspace</em> lalu klik <em>Pilih folder</em> untuk menentukan folder aktif.</div>
+              <div class="guide-item"><strong>3. Chat:</strong> Ketik pesan di kolom chat. Gunakan tombol tambah untuk melampirkan file.</div>
+              <div class="guide-item"><strong>4. Mode:</strong> Atur mode web/agent, token, izin AI, dan akses PC di tab <em>Mode</em>.</div>
+              <div class="guide-item"><strong>5. Tampilan:</strong> Ubah tema dan bahasa di tab <em>Tampilan</em>.</div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Catatan</div>
+            <div class="guide-list">
+              <div class="guide-item">Izin akses file/folder mengikuti pengaturan <em>Akses PC (Sandbox)</em>. Aksi tertentu bisa meminta izin konfirmasi.</div>
+              <div class="guide-item">Riwayat chat bisa dihapus dari tab <em>Workspace</em>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="settings-tab-pane" data-settings-pane="about" hidden>
+          <div class="setting-group">
+            <div class="setting-label">Aplikasi</div>
+            <div class="about-app-name">RiaAI</div>
+            <div class="setting-hint">Panel chat AI lokal dengan workspace, tool, dan pengaturan model.</div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Versi</div>
+            <div class="about-meta">1.0.0</div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">Deskripsi</div>
+            <div class="about-meta">Panel login sederhana dan chatroom AI menggunakan OpenRouter API key lokal.</div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="agent-config.js"></script>
+  <script src="agent-runtime.js"></script>
+  <script src="chat-utils.js"></script>
+  <script src="chat.js?v=20260405zj"></script>
+</body>
+</html>
+
+
+

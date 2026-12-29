@@ -1,0 +1,32 @@
+# Secrets / local config
+API/api.json
+.env
+.env.*
+
+# Runtime data
+chats/
+data/
+workspace/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temp / scratch
+_tmp_*
+*.tmp
+scratch/
+RiaAI.port
+
+# Local backups
+API/*.bak
+

@@ -1,0 +1,36 @@
+# Python dependencies untuk Ria AI
+# Install:
+#   python -m pip install -r requirements-python.txt
+
+# PDF export
+reportlab>=4.0
+
+# PDF text extraction (pakai salah satu/lebih; app mencoba berurutan)
+pypdf>=4.0
+pymupdf>=1.23
+pdfplumber>=0.10
+
+# Office read/export
+python-docx>=1.1
+python-pptx>=0.6.23
+openpyxl>=3.1
+
+# Chart / grafik
+matplotlib>=3.8
+numpy>=1.26
+
+# Desktop automation (mouse/keyboard/screenshot/window)
+pyautogui>=0.9.54
+pillow>=10.0
+pyperclip>=1.8
+pygetwindow>=0.0.9
+
+# Opsional (inspeksi binary PE/EXE)
+pefile>=2023.2.7
+capstone>=5.0
+
+# Browser automation eksternal (Node/Playwright, bukan pip)
+#   npm install -D playwright
+#   npx playwright install chromium
+# Untuk connect ke Chrome yang sudah dibuka (CDP):
+#   start chrome.exe --remote-debugging-port=9222

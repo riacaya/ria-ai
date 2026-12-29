@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk - Ria AI</title>
+  <style>
+    :root {
+      --bg: #0a0a1a;
+      --surface: #16162a;
+      --border: #2a2a45;
+      --text: #eef0f6;
+      --muted: #9aa0b5;
+      --accent: #00bbf9;
+      --grad: linear-gradient(135deg, #00f5d4 0%, #00bbf9 35%, #9b5de5 70%, #f15bb5 100%);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 700px 350px at 15% 10%, rgba(0, 187, 249, 0.16), transparent 60%),
+        radial-gradient(ellipse 500px 300px at 85% 85%, rgba(241, 91, 181, 0.12), transparent 60%),
+        radial-gradient(ellipse 400px 250px at 70% 20%, rgba(155, 93, 229, 0.10), transparent 60%),
+        var(--bg);
+    }
+
+    .window {
+      width: min(92vw, 460px);
+      min-height: calc(min(92vw, 460px) * 9 / 16);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(22, 22, 42, 0.96);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 14px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 260px 180px at 30% 25%, rgba(0, 187, 249, 0.18), transparent 60%),
+        radial-gradient(ellipse 220px 160px at 75% 75%, rgba(241, 91, 181, 0.14), transparent 60%),
+        rgba(255, 255, 255, 0.02);
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--grad);
+      box-shadow: 0 8px 20px rgba(0, 187, 249, 0.25);
+    }
+
+    .logo-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #fff;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      padding: 16px;
+    }
+
+    .field { margin-bottom: 10px; }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cfd5e6;
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #0f1020;
+      border: 1px solid #343454;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 187, 249, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #081018;
+      background: var(--grad);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 187, 249, 0.18);
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.7; cursor: default; }
+
+    .btn-secondary {
+      color: #cfd5e6;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .btn-secondary:hover {
+      filter: none;
+      background: transparent;
+      color: #fff;
+    }
+
+    .error {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #ffb3c3;
+      background: rgba(255, 107, 138, 0.08);
+      border: 1px solid rgba(255, 107, 138, 0.28);
+      border-radius: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .window {
+        width: min(94vw, 460px);
+        min-height: 0;
+        aspect-ratio: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .brand-panel {
+        padding: 20px 16px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .form-panel { padding: 18px 16px 20px; }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="ria-ai-icon.png">
+</head>
+<body>
+  <div class="window">
+    <div class="brand-panel">
+      <div class="logo-mark"><img src="ria-ai-icon.png" alt="Ria AI"></div>
+      <h1 class="brand-title">Ria AI</h1>
+      <p class="brand-sub">Local AI Chat</p>
+    </div>
+
+    <div class="form-panel">
+      <form id="authForm" autocomplete="off">
+        <div class="field">
+          <label for="username">Nama pengguna</label>
+          <input id="username" name="username" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" required />
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-secondary" type="button" id="registerBtn">Daftar</button>
+          <button class="btn" type="submit" id="loginBtn">Masuk</button>
+        </div>
+
+        <div id="error" class="error"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('authForm');
+      const errorEl = document.getElementById('error');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const registerBtn = document.getElementById('registerBtn');
+      const loginBtn = document.getElementById('loginBtn');
+
+      function setError(message) {
+        errorEl.textContent = message || '';
+        errorEl.style.display = message ? 'block' : 'none';
+      }
+
+      function setBusy(busy) {
+        registerBtn.disabled = busy;
+        loginBtn.disabled = busy;
+      }
+
+      function getCredentials() {
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+        if (!username || !password) {
+          setError('Nama pengguna dan kata sandi wajib diisi.');
+          return null;
+        }
+        return { username, password };
+      }
+
+      async function submitAuth(endpoint) {
+        const creds = getCredentials();
+        if (!creds) return;
+        setError('');
+        setBusy(true);
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(creds)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            setError((data && data.error) || 'Gagal memproses permintaan.');
+            return;
+          }
+
+          localStorage.setItem('ria_ai_logged_in', '1');
+          localStorage.setItem('ria_ai_username', (data.user && data.user.username) || creds.username);
+          if (data.token) localStorage.setItem('ria_ai_token', data.token);
+          window.location.href = '/chat.html';
+        } catch (err) {
+          setError('Tidak bisa terhubung ke server lokal.');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      if (localStorage.getItem('ria_ai_logged_in') === '1') {
+        window.location.replace('/chat.html');
+        return;
+      }
+
+      const lastUser = localStorage.getItem('ria_ai_username');
+      if (lastUser) usernameInput.value = lastUser;
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitAuth('/api/auth/login');
+      });
+
+      registerBtn.addEventListener('click', function () {
+        submitAuth('/api/auth/register');
+      });
+    })();
+
+    // Saat halaman login ditutup, minta server lokal berhenti (grace period; dibatalkan jika ada request baru).
+    window.addEventListener('pagehide', (e) => {
+      try {
+        if (e && e.persisted) return;
+        const payload = JSON.stringify({ reason: 'pagehide', delayMs: 4000 });
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: 'application/json' });
+          navigator.sendBeacon('/api/shutdown', blob);
+        } else {
+          fetch('/api/shutdown', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch {}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "defaultModel": "openrouter/auto",
+  "security": {
+    "sandbox": true,
+    "allowedRoots": ["D:/ai"]
+  },
+  "keys": [
+    {
+      "name": "OpenRouter",
+      "type": "openrouter",
+      "apiKey": "ISI_API_KEY_DI_SINI",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "models": [
+        "openrouter/auto"
+      ]
+    }
+  ]
+}

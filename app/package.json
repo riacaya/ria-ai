@@ -1,0 +1,27 @@
+{
+  "name": "ria-ai-chatroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ria AI lokal (Windows): chat AI + workspace + agent tools (OpenRouter/Groq).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-syntax.js",
+    "smoke": "node scripts/smoke-test.js",
+    "lint:css": "stylelint \"public/**/*.css\"",
+    "test": "jest",
+    "test:ui": "jest",
+    "verify": "npm run check:all",
+    "check:all": "npm run check && npm run lint:css && npm run test:ui -- --runInBand",
+    "desktop": "electron desktop/main.js",
+    "desktop:install": "npm install -D electron"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "playwright": "^1.66.1",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0"
+  }
+}
