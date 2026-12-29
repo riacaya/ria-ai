@@ -140,6 +140,7 @@ function refreshPythonCapabilitiesAsync() {
       cwd: path.dirname(__filename),
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', RIA_CAPABILITY_PROBE_CHILD: '1' },
     });
     let out = '';
     let err = '';
@@ -193,6 +194,10 @@ function refreshPythonCapabilitiesAsync() {
 }
 
 // Warm cache in background (non-blocking) so /api/capabilities doesn't stay pending.
-try { refreshPythonCapabilitiesAsync().catch(() => {}); } catch {}
+// Guard: jangan jalan di child probe (hindari fork loop), dan jangan saat require dari probe script.
+const _isCapabilityProbeChild = process.env.RIA_CAPABILITY_PROBE_CHILD === '1';
+if (!_isCapabilityProbeChild) {
+  try { refreshPythonCapabilitiesAsync().catch(() => {}); } catch {}
+}
 
 module.exports = { getPythonCapabilities, getPythonCapabilitiesCached, refreshPythonCapabilitiesAsync, computePythonCapabilities };
